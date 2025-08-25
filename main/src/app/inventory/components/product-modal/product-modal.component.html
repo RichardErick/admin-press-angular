@@ -1,0 +1,278 @@
+<div class="modal-header bg-primary text-white">
+  <h4 class="modal-title">
+    <i class="fas fa-box me-2"></i>
+    {{ isEditMode ? 'Editar Producto' : 'Agregar Nuevo Producto' }}
+  </h4>
+  <button type="button" class="btn-close btn-close-white" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="needs-validation">
+    
+    <!-- Información Básica -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary mb-3">
+          <i class="fas fa-info-circle me-2"></i>Información Básica
+        </h5>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="name" class="form-label fw-bold">Nombre del Producto *</label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="name" 
+          formControlName="name"
+          [class.is-invalid]="productForm.get('name')?.invalid && productForm.get('name')?.touched"
+          placeholder="Ej: Laptop HP Pavilion">
+        <div class="invalid-feedback" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+          <span *ngIf="productForm.get('name')?.errors && productForm.get('name')?.errors['required']">El nombre es requerido</span>
+          <span *ngIf="productForm.get('name')?.errors && productForm.get('name')?.errors['minlength']">Mínimo 2 caracteres</span>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="category" class="form-label fw-bold">Categoría *</label>
+        <select 
+          class="form-select" 
+          id="category" 
+          formControlName="category"
+          [class.is-invalid]="productForm.get('category')?.invalid && productForm.get('category')?.touched">
+          <option value="">Seleccionar categoría</option>
+          <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched">
+          La categoría es requerida
+        </div>
+      </div>
+
+      <div class="col-12 mb-3">
+        <label for="description" class="form-label fw-bold">Descripción *</label>
+        <textarea 
+          class="form-control" 
+          id="description" 
+          rows="3" 
+          formControlName="description"
+          [class.is-invalid]="productForm.get('description')?.invalid && productForm.get('description')?.touched"
+          placeholder="Descripción detallada del producto..."></textarea>
+        <div class="invalid-feedback" *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched">
+          <span *ngIf="productForm.get('description')?.errors && productForm.get('description')?.errors['required']">La descripción es requerida</span>
+          <span *ngIf="productForm.get('description')?.errors && productForm.get('description')?.errors['minlength']">Mínimo 10 caracteres</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Precios y Stock -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary mb-3">
+          <i class="fas fa-dollar-sign me-2"></i>Precios y Stock
+        </h5>
+      </div>
+      
+      <div class="col-md-4 mb-3">
+        <label for="price" class="form-label fw-bold">Precio *</label>
+        <div class="input-group">
+          <span class="input-group-text">$</span>
+          <input 
+            type="number" 
+            class="form-control" 
+            id="price" 
+            formControlName="price"
+            [class.is-invalid]="productForm.get('price')?.invalid && productForm.get('price')?.touched"
+            placeholder="0.00" 
+            step="0.01" 
+            min="0">
+        </div>
+        <div class="invalid-feedback" *ngIf="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+          El precio debe ser mayor a 0
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label for="stock" class="form-label fw-bold">Stock Actual *</label>
+        <input 
+          type="number" 
+          class="form-control" 
+          id="stock" 
+          formControlName="stock"
+          [class.is-invalid]="productForm.get('stock')?.invalid && productForm.get('stock')?.touched"
+          placeholder="0" 
+          min="0">
+        <div class="invalid-feedback" *ngIf="productForm.get('stock')?.invalid && productForm.get('stock')?.touched">
+          El stock debe ser mayor o igual a 0
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label for="unit" class="form-label fw-bold">Unidad *</label>
+        <select 
+          class="form-select" 
+          id="unit" 
+          formControlName="unit"
+          [class.is-invalid]="productForm.get('unit')?.invalid && productForm.get('unit')?.touched">
+          <option *ngFor="let unit of units" [value]="unit">{{ unit }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="minStock" class="form-label fw-bold">Stock Mínimo *</label>
+        <input 
+          type="number" 
+          class="form-control" 
+          id="minStock" 
+          formControlName="minStock"
+          [class.is-invalid]="productForm.get('minStock')?.invalid && productForm.get('minStock')?.touched"
+          placeholder="0" 
+          min="0">
+        <div class="invalid-feedback" *ngIf="productForm.get('minStock')?.invalid && productForm.get('minStock')?.touched">
+          El stock mínimo debe ser mayor o igual a 0
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="maxStock" class="form-label fw-bold">Stock Máximo *</label>
+        <input 
+          type="number" 
+          class="form-control" 
+          id="maxStock" 
+          formControlName="maxStock"
+          [class.is-invalid]="productForm.get('maxStock')?.invalid && productForm.get('maxStock')?.touched"
+          placeholder="100" 
+          min="1">
+        <div class="invalid-feedback" *ngIf="productForm.get('maxStock')?.invalid && productForm.get('maxStock')?.touched">
+          El stock máximo debe ser mayor a 0
+        </div>
+      </div>
+    </div>
+
+    <!-- Proveedor y Ubicación -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary mb-3">
+          <i class="fas fa-truck me-2"></i>Proveedor y Ubicación
+        </h5>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="supplier" class="form-label fw-bold">Proveedor *</label>
+        <select 
+          class="form-select" 
+          id="supplier" 
+          formControlName="supplier"
+          [class.is-invalid]="productForm.get('supplier')?.invalid && productForm.get('supplier')?.touched">
+          <option value="">Seleccionar proveedor</option>
+          <option *ngFor="let supplier of suppliers" [value]="supplier">{{ supplier }}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="productForm.get('supplier')?.invalid && productForm.get('supplier')?.touched">
+          El proveedor es requerido
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="location" class="form-label fw-bold">Ubicación *</label>
+        <select 
+          class="form-select" 
+          id="location" 
+          formControlName="location"
+          [class.is-invalid]="productForm.get('location')?.invalid && productForm.get('location')?.touched">
+          <option value="">Seleccionar ubicación</option>
+          <option *ngFor="let location of locations" [value]="location">{{ location }}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="productForm.get('location')?.invalid && productForm.get('location')?.touched">
+          La ubicación es requerida
+        </div>
+      </div>
+    </div>
+
+    <!-- Códigos y Estado -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary mb-3">
+          <i class="fas fa-barcode me-2"></i>Códigos y Estado
+        </h5>
+      </div>
+      
+      <div class="col-md-6 mb-3">
+        <label for="sku" class="form-label fw-bold">SKU *</label>
+        <div class="input-group">
+          <input 
+            type="text" 
+            class="form-control" 
+            id="sku" 
+            formControlName="sku"
+            [class.is-invalid]="productForm.get('sku')?.invalid && productForm.get('sku')?.touched"
+            placeholder="Ej: ELE-LAP-001">
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary" 
+            (click)="generateSKU()"
+            [disabled]="!productForm.get('category')?.value || !productForm.get('name')?.value">
+            <i class="fas fa-magic"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback" *ngIf="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+          <span *ngIf="productForm.get('sku')?.errors && productForm.get('sku')?.errors['required']">El SKU es requerido</span>
+          <span *ngIf="productForm.get('sku')?.errors && productForm.get('sku')?.errors['minlength']">Mínimo 3 caracteres</span>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="barcode" class="form-label fw-bold">Código de Barras</label>
+        <div class="input-group">
+          <input 
+            type="text" 
+            class="form-control" 
+            id="barcode" 
+            formControlName="barcode"
+            placeholder="Código de barras (opcional)">
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary" 
+            (click)="generateBarcode()">
+            <i class="fas fa-barcode"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="status" class="form-label fw-bold">Estado *</label>
+        <select 
+          class="form-select" 
+          id="status" 
+          formControlName="status"
+          [class.is-invalid]="productForm.get('status')?.invalid && productForm.get('status')?.touched">
+          <option *ngFor="let status of statuses" [value]="status">
+            {{ status === 'active' ? 'Activo' : status === 'inactive' ? 'Inactivo' : 'Discontinuado' }}
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="imageUrl" class="form-label fw-bold">URL de Imagen</label>
+        <input 
+          type="url" 
+          class="form-control" 
+          id="imageUrl" 
+          formControlName="imageUrl"
+          placeholder="https://ejemplo.com/imagen.jpg">
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="close()">
+    <i class="fas fa-times me-2"></i>Cancelar
+  </button>
+  <button 
+    type="button" 
+    class="btn btn-primary" 
+    (click)="onSubmit()"
+    [disabled]="productForm.invalid">
+    <i class="fas fa-save me-2"></i>
+    {{ isEditMode ? 'Actualizar' : 'Guardar' }}
+  </button>
+</div>

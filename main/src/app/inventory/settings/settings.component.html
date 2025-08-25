@@ -1,0 +1,329 @@
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Configuración del Sistema</h3>
+                    <p class="card-subtitle">Gestión de categorías, ubicaciones y roles de usuario</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gestión de Categorías -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="card-title">Gestión de Categorías</h4>
+                        <button class="btn btn-primary" (click)="addCategory()">
+                            <i class="mdi mdi-plus"></i> Nueva Categoría
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Descripción</th>
+                                    <th>Color</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let category of categories">
+                                    <td>{{category.id}}</td>
+                                    <td>
+                                        <span class="badge badge-{{category.color}}">{{category.name}}</span>
+                                    </td>
+                                    <td>{{category.description}}</td>
+                                    <td>
+                                        <span class="badge badge-{{category.color}}">{{category.color}}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" [ngClass]="getStatusClass(category.active)">
+                                            {{getStatusText(category.active)}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info mr-1" (click)="editCategory(category)">
+                                            <i class="mdi mdi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" (click)="deleteCategory(category.id)">
+                                            <i class="mdi mdi-delete"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gestión de Ubicaciones -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="card-title">Gestión de Ubicaciones</h4>
+                        <button class="btn btn-primary" (click)="addLocation()">
+                            <i class="mdi mdi-plus"></i> Nueva Ubicación
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Descripción</th>
+                                    <th>Dirección</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let location of locations">
+                                    <td>{{location.id}}</td>
+                                    <td>
+                                        <strong>{{location.name}}</strong>
+                                    </td>
+                                    <td>{{location.description}}</td>
+                                    <td>{{location.address}}</td>
+                                    <td>
+                                        <span class="badge" [ngClass]="getStatusClass(location.active)">
+                                            {{getStatusText(location.active)}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info mr-1" (click)="editLocation(location)">
+                                            <i class="mdi mdi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" (click)="deleteLocation(location.id)">
+                                            <i class="mdi mdi-delete"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gestión de Roles -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="card-title">Gestión de Roles de Usuario</h4>
+                        <button class="btn btn-primary" (click)="addRole()">
+                            <i class="mdi mdi-plus"></i> Nuevo Rol
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Descripción</th>
+                                    <th>Permisos</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let role of userRoles">
+                                    <td>{{role.id}}</td>
+                                    <td>
+                                        <strong>{{role.name}}</strong>
+                                    </td>
+                                    <td>{{role.description}}</td>
+                                    <td>
+                                        <span *ngFor="let permission of role.permissions" 
+                                              class="badge badge-info mr-1">
+                                            {{permission}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" [ngClass]="getStatusClass(role.active)">
+                                            {{getStatusText(role.active)}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info mr-1" (click)="editRole(role)">
+                                            <i class="mdi mdi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" (click)="deleteRole(role.id)">
+                                            <i class="mdi mdi-delete"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Categorías -->
+    <div class="modal fade show" [class.d-block]="showCategoryForm" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{editingCategory ? 'Editar' : 'Nueva'}} Categoría
+                    </h5>
+                    <button type="button" class="close" (click)="cancelCategoryForm()">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" class="form-control" [(ngModel)]="categoryForm.name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="form-control" [(ngModel)]="categoryForm.description" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Color</label>
+                            <select class="form-control" [(ngModel)]="categoryForm.color" name="color">
+                                <option *ngFor="let color of availableColors" [value]="color">
+                                    {{color | titlecase}}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" id="categoryActive" 
+                                       [(ngModel)]="categoryForm.active" name="active">
+                                <label class="custom-control-label" for="categoryActive">Activo</label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="cancelCategoryForm()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" (click)="saveCategory()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Ubicaciones -->
+    <div class="modal fade show" [class.d-block]="showLocationForm" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{editingLocation ? 'Editar' : 'Nueva'}} Ubicación
+                    </h5>
+                    <button type="button" class="close" (click)="cancelLocationForm()">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" class="form-control" [(ngModel)]="locationForm.name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="form-control" [(ngModel)]="locationForm.description" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Dirección</label>
+                            <input type="text" class="form-control" [(ngModel)]="locationForm.address" name="address" required>
+                        </div>
+                        <div class="form-group">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" id="locationActive" 
+                                       [(ngModel)]="locationForm.active" name="active">
+                                <label class="custom-control-label" for="locationActive">Activo</label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="cancelLocationForm()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" (click)="saveLocation()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Roles -->
+    <div class="modal fade show" [class.d-block]="showRoleForm" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{editingRole ? 'Editar' : 'Nuevo'}} Rol
+                    </h5>
+                    <button type="button" class="close" (click)="cancelRoleForm()">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" class="form-control" [(ngModel)]="roleForm.name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="form-control" [(ngModel)]="roleForm.description" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Permisos</label>
+                            <div class="row">
+                                <div class="col-md-6" *ngFor="let permission of availablePermissions">
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" 
+                                               [id]="'permission_' + permission"
+                                               [checked]="hasPermission(permission)"
+                                               (change)="togglePermission(permission)">
+                                        <label class="custom-control-label" [for]="'permission_' + permission">
+                                            {{permission | titlecase}}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" id="roleActive" 
+                                       [(ngModel)]="roleForm.active" name="active">
+                                <label class="custom-control-label" for="roleActive">Activo</label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="cancelRoleForm()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" (click)="saveRole()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

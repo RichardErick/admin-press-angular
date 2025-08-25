@@ -1,0 +1,275 @@
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="card-title">Movimientos de Inventario</h3>
+                            <p class="card-subtitle">Entradas, Salidas e Historial</p>
+                            <small class="text-muted">
+                                <i class="mdi mdi-account"></i> Usuario actual: <strong>{{currentUser}}</strong>
+                                <span *ngIf="currentUser.toLowerCase() === 'admin'" class="badge badge-success ml-2">
+                                    <i class="mdi mdi-shield-check"></i> Administrador - Puede borrar movimientos
+                                </span>
+                                <span *ngIf="currentUser.toLowerCase() !== 'admin'" class="badge badge-info ml-2">
+                                    <i class="mdi mdi-account"></i> Usuario - Solo lectura
+                                </span>
+                            </small>
+                        </div>
+                        <div>
+                            <button class="btn btn-success mr-2" (click)="openEntryForm()">
+                                <i class="mdi mdi-plus"></i> Nueva Entrada
+                            </button>
+                            <button class="btn btn-danger mr-2" (click)="openExitForm()">
+                                <i class="mdi mdi-minus"></i> Nueva Salida
+                            </button>
+                            <button class="btn btn-info" (click)="debugMovements()">
+                                <i class="mdi mdi-bug"></i> Debug
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" placeholder="Buscar por producto o responsable..." 
+                                   [(ngModel)]="searchTerm" (input)="filterMovements()">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" [(ngModel)]="selectedType" (change)="filterMovements()">
+                                <option value="">Todos los tipos</option>
+                                <option value="entry">Entradas</option>
+                                <option value="exit">Salidas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" class="form-control" [(ngModel)]="startDate" (change)="filterMovements()">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" class="form-control" [(ngModel)]="endDate" (change)="filterMovements()">
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-secondary w-100" (click)="filterMovements()">
+                                <i class="mdi mdi-filter"></i> Filtrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario de Entrada -->
+    <div class="row" *ngIf="showEntryForm">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Registrar Entrada</h4>
+                    <form (ngSubmit)="saveEntry()">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Producto *</label>
+                                    <select class="form-control" [(ngModel)]="selectedProductId" 
+                                            (change)="onProductChange()" name="product" required>
+                                        <option value="">Seleccionar producto</option>
+                                        <option *ngFor="let product of products" [value]="product.id">
+                                            {{product.name}} - {{product.category}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Cantidad *</label>
+                                    <input type="number" class="form-control" [(ngModel)]="entryForm.quantity" 
+                                           name="quantity" required min="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Precio Unitario</label>
+                                    <input type="number" class="form-control" [(ngModel)]="entryForm.price" 
+                                           name="price" min="0" step="0.01">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Proveedor</label>
+                                    <input type="text" class="form-control" [(ngModel)]="entryForm.supplier" 
+                                           name="supplier">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Responsable *</label>
+                                    <input type="text" class="form-control" [(ngModel)]="entryForm.responsible" 
+                                           name="responsible" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Fecha</label>
+                                    <input type="date" class="form-control" [(ngModel)]="entryForm.date" 
+                                           name="date">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success mr-2">
+                                <i class="mdi mdi-content-save"></i> Guardar Entrada
+                            </button>
+                            <button type="button" class="btn btn-secondary" (click)="cancelForm()">
+                                <i class="mdi mdi-close"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario de Salida -->
+    <div class="row" *ngIf="showExitForm">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Registrar Salida</h4>
+                    <form (ngSubmit)="saveExit()">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Producto *</label>
+                                    <select class="form-control" [(ngModel)]="selectedProductId" 
+                                            (change)="onProductChange()" name="product" required>
+                                        <option value="">Seleccionar producto</option>
+                                        <option *ngFor="let product of products" [value]="product.id">
+                                            {{product.name}} - {{product.category}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Cantidad *</label>
+                                    <input type="number" class="form-control" [(ngModel)]="exitForm.quantity" 
+                                           name="quantity" required min="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Responsable *</label>
+                                    <input type="text" class="form-control" [(ngModel)]="exitForm.responsible" 
+                                           name="responsible" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Motivo</label>
+                                    <input type="text" class="form-control" [(ngModel)]="exitForm.reason" 
+                                           name="reason">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Fecha</label>
+                                    <input type="date" class="form-control" [(ngModel)]="exitForm.date" 
+                                           name="date">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-danger mr-2">
+                                <i class="mdi mdi-content-save"></i> Guardar Salida
+                            </button>
+                            <button type="button" class="btn btn-secondary" (click)="cancelForm()">
+                                <i class="mdi mdi-close"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial de Movimientos -->
+    <div class="row" *ngIf="!showEntryForm && !showExitForm">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Historial de Movimientos</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tipo</th>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio</th>
+                                    <th>Proveedor</th>
+                                    <th>Responsable</th>
+                                    <th>Motivo</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let movement of filteredMovements">
+                                    <td>{{movement.id}}</td>
+                                    <td>
+                                        <span class="badge badge-{{getMovementTypeClass(movement.type)}}">
+                                            {{getMovementTypeText(movement.type)}}
+                                        </span>
+                                    </td>
+                                    <td>{{movement.productName}}</td>
+                                    <td>{{movement.quantity}}</td>
+                                    <td>{{movement.price ? '$' + movement.price : '-'}}</td>
+                                    <td>{{movement.supplier || '-'}}</td>
+                                    <td>{{movement.responsible}}</td>
+                                    <td>{{movement.reason || '-'}}</td>
+                                    <td>{{movement.date | date:'dd/MM/yyyy'}}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" 
+                                                (click)="deleteMovement(movement)"
+                                                [disabled]="!canDeleteMovement(movement)"
+                                                [title]="getDeleteButtonTitle(movement)"
+                                                [class.btn-outline-danger]="!canDeleteMovement(movement)">
+                                            <i class="mdi mdi-delete"></i>
+                                        </button>
+                                        <small *ngIf="!canDeleteMovement(movement)" class="d-block text-muted">
+                                            {{getDeleteButtonMessage(movement)}}
+                                        </small>
+                                        <small *ngIf="canDeleteMovement(movement)" class="d-block text-success">
+                                            <i class="mdi mdi-check-circle"></i> Autorizado
+                                        </small>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

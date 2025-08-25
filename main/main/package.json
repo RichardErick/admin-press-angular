@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@types/node": "^24.3.0",
+    "admin-angular": "file:..",
+    "reflect-metadata": "^0.2.2",
+    "sqlite3": "^5.1.7",
+    "sweetalert2": "^11.22.4",
+    "typeorm": "^0.3.26"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^0.1000.8",
+    "sass": "^1.90.0"
+  }
+}

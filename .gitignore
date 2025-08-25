@@ -1,0 +1,30 @@
+# Node dependencies
+**/node_modules/
+**/npm-debug.log*
+**/yarn-error.log*
+
+# Package locks (opcional mantener solo uno)
+# Si prefieres mantenerlos, comenta estas líneas
+**/package-lock.json
+**/yarn.lock
+
+# Angular build artifacts
+**/dist/
+**/.angular/
+**/coverage/
+
+# Logs
+**/*.log
+
+# OS/Editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# E2E/Reports
+**/e2e/*.log
+
+# Env (si existiera)
+*.env
+*.env.*

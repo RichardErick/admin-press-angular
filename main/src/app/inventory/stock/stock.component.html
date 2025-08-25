@@ -1,0 +1,195 @@
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Inventario en Tiempo Real</h3>
+                    <p class="card-subtitle">Stock disponible, ubicación y estado</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title text-white fw-bold">{{totalProducts}}</h4>
+                            <p class="card-text">Total Productos</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-package-variant mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">${{totalValue | number:'1.0-2'}}</h4>
+                            <p class="card-text">Valor Total</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-currency-usd mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{lowStockCount}}</h4>
+                            <p class="card-text">Stock Bajo</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-alert mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{criticalStockCount}}</h4>
+                            <p class="card-text">Stock Crítico</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-alert-circle mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" placeholder="Buscar productos..." 
+                                   [(ngModel)]="searchTerm" (input)="filterProducts()">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" [(ngModel)]="selectedCategory" (change)="filterProducts()">
+                                <option value="">Todas las categorías</option>
+                                <option *ngFor="let cat of categories" [value]="cat">{{cat}}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" [(ngModel)]="selectedStatus" (change)="filterProducts()">
+                                <option value="">Todos los estados</option>
+                                <option value="active">Activo</option>
+                                <option value="inactive">Inactivo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" [(ngModel)]="selectedStockLevel" (change)="filterProducts()">
+                                <option value="">Todos los niveles</option>
+                                <option value="critical">Crítico</option>
+                                <option value="low">Bajo</option>
+                                <option value="normal">Normal</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-secondary mr-2" (click)="filterProducts()">
+                                <i class="mdi mdi-filter"></i> Filtrar
+                            </button>
+                            <button class="btn btn-outline-secondary" (click)="clearFilters()">
+                                <i class="mdi mdi-refresh"></i> Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Inventario -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Stock Actual</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Stock</th>
+                                    <th>Stock Mínimo</th>
+                                    <th>Estado</th>
+                                    <th>Ubicación</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let product of filteredProducts" 
+                                    [class.table-danger]="product.stock <= product.minStock"
+                                    [class.table-warning]="product.stock <= product.minStock * 2 && product.stock > product.minStock">
+                                    <td>
+                                        <div>
+                                            <strong>{{product.name}}</strong>
+                                            <br><small class="text-muted">{{product.description}}</small>
+                                        </div>
+                                    </td>
+                                    <td>{{product.category}}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge badge-{{getStockStatusClass(product.stock, product.minStock)}} mr-2">
+                                                {{product.stock}}
+                                            </span>
+                                            <div class="progress flex-grow-1" style="height: 6px;">
+                                                <div class="progress-bar bg-{{getStockStatusClass(product.stock, product.minStock)}}" 
+                                                     [style.width.%]="getStockPercentage(product.stock, product.minStock)"></div>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">{{getStockStatusText(product.stock, product.minStock)}}</small>
+                                    </td>
+                                    <td>{{product.minStock}}</td>
+                                    <td>
+                                        <span class="badge badge-{{product.status === 'active' ? 'success' : 'secondary'}}">
+                                            {{product.status === 'active' ? 'Activo' : 'Inactivo'}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{getLocationColor(product.location)}}">
+                                            {{product.location}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong>${{product.stock * product.price | number:'1.0-2'}}</strong>
+                                        <br><small class="text-muted">${{product.price}} c/u</small>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="text-center mt-3" *ngIf="filteredProducts.length === 0">
+                        <i class="mdi mdi-inbox-outline mdi-48px text-muted"></i>
+                        <p class="text-muted">No se encontraron productos con los filtros aplicados</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

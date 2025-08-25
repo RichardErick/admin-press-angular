@@ -1,0 +1,326 @@
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="card-title">Sistema de Alertas</h3>
+                            <p class="card-subtitle">Notificaciones de stock, movimientos y sistema</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-warning mr-2" (click)="markAllAsRead()">
+                                <i class="mdi mdi-check-all"></i> Marcar Todo como Leído
+                            </button>
+                            <button class="btn btn-info" (click)="sendTestNotification()">
+                                <i class="mdi mdi-bell-ring"></i> Probar Notificación
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas de Alertas -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{totalAlerts}}</h4>
+                            <p class="card-text">Total Alertas</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-bell mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{unreadAlerts}}</h4>
+                            <p class="card-text">No Leídas</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-bell-off mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{criticalAlerts}}</h4>
+                            <p class="card-text">Críticas</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-alert-circle mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{highAlerts}}</h4>
+                            <p class="card-text">Altas</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-alert mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y Configuración -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Filtros de Alertas</h4>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Tipo</label>
+                                <select class="form-control" [(ngModel)]="selectedType">
+                                    <option value="">Todos los tipos</option>
+                                    <option value="stock">Stock</option>
+                                    <option value="movement">Movimiento</option>
+                                    <option value="system">Sistema</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Severidad</label>
+                                <select class="form-control" [(ngModel)]="selectedSeverity">
+                                    <option value="">Todas las severidades</option>
+                                    <option value="critical">Crítico</option>
+                                    <option value="high">Alto</option>
+                                    <option value="medium">Medio</option>
+                                    <option value="low">Bajo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch mt-4">
+                                    <input type="checkbox" class="custom-control-input" id="showRead" 
+                                           [(ngModel)]="showRead">
+                                    <label class="custom-control-label" for="showRead">Mostrar Leídas</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <button class="btn btn-secondary mt-4" (click)="filterAlerts()">
+                                    <i class="mdi mdi-filter"></i> Filtrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Configuración</h4>
+                    <div class="form-group">
+                        <label>Umbral Stock Bajo</label>
+                        <input type="number" class="form-control" [(ngModel)]="alertSettings.lowStockThreshold">
+                    </div>
+                    <div class="form-group">
+                        <label>Umbral Stock Crítico</label>
+                        <input type="number" class="form-control" [(ngModel)]="alertSettings.criticalStockThreshold">
+                    </div>
+                    <div class="form-group">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="emailNotifications" 
+                                   [(ngModel)]="alertSettings.enableEmailNotifications">
+                            <label class="custom-control-label" for="emailNotifications">Notificaciones por Email</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="dashboardNotifications" 
+                                   [(ngModel)]="alertSettings.enableDashboardNotifications">
+                            <label class="custom-control-label" for="dashboardNotifications">Notificaciones Dashboard</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" (click)="updateAlertSettings()">
+                        <i class="mdi mdi-save"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Alertas -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Lista de Alertas</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Estado</th>
+                                    <th>Tipo</th>
+                                    <th>Severidad</th>
+                                    <th>Título</th>
+                                    <th>Mensaje</th>
+                                    <th>Producto</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let alert of getFilteredAlerts()" 
+                                    [ngClass]="{'table-danger': alert.severity === 'critical', 
+                                               'table-warning': alert.severity === 'high',
+                                               'table-info': alert.severity === 'medium',
+                                               'table-success': alert.severity === 'low'}">
+                                    <td>
+                                        <span class="badge" [ngClass]="alert.read ? 'badge-secondary' : 'badge-primary'">
+                                            {{alert.read ? 'Leída' : 'Nueva'}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <i class="mdi" [ngClass]="getTypeIcon(alert.type)"></i>
+                                        {{getTypeText(alert.type)}}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{getSeverityClass(alert.severity)}}">
+                                            {{getSeverityText(alert.severity)}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong>{{alert.title}}</strong>
+                                        <span *ngIf="alert.actionRequired" class="badge badge-danger ml-1">
+                                            Acción Requerida
+                                        </span>
+                                    </td>
+                                    <td>{{alert.message}}</td>
+                                    <td>
+                                        <span *ngIf="alert.productName" class="badge badge-info">
+                                            {{alert.productName}}
+                                        </span>
+                                        <span *ngIf="!alert.productName" class="text-muted">-</span>
+                                    </td>
+                                    <td>{{alert.date | date:'short'}}</td>
+                                    <td>
+                                        <button *ngIf="!alert.read" class="btn btn-sm btn-success mr-1" 
+                                                (click)="markAsRead(alert.id)" title="Marcar como leída">
+                                            <i class="mdi mdi-check"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" 
+                                                (click)="deleteAlert(alert.id)" title="Eliminar alerta">
+                                            <i class="mdi mdi-delete"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Mensaje cuando no hay alertas -->
+                    <div *ngIf="getFilteredAlerts().length === 0" class="text-center py-4">
+                        <i class="mdi mdi-check-circle mdi-48px text-success"></i>
+                        <h5 class="mt-2">No hay alertas</h5>
+                        <p class="text-muted">El sistema está funcionando normalmente sin alertas pendientes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen de Alertas por Tipo -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Alertas por Tipo</h4>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <i class="mdi mdi-package-variant mdi-36px text-primary"></i>
+                                <h5 class="mt-2">{{stockAlerts}}</h5>
+                                <small class="text-muted">Stock</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <i class="mdi mdi-arrow-left-right mdi-36px text-info"></i>
+                                <h5 class="mt-2">{{movementAlerts}}</h5>
+                                <small class="text-muted">Movimientos</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border rounded p-3">
+                                <i class="mdi mdi-cog mdi-36px text-secondary"></i>
+                                <h5 class="mt-2">{{systemAlerts}}</h5>
+                                <small class="text-muted">Sistema</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Alertas por Severidad</h4>
+                    <div class="row text-center">
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <i class="mdi mdi-alert-circle mdi-24px text-danger"></i>
+                                <h6 class="mt-1">{{criticalAlerts}}</h6>
+                                <small class="text-muted">Críticas</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <i class="mdi mdi-alert mdi-24px text-warning"></i>
+                                <h6 class="mt-1">{{highAlerts}}</h6>
+                                <small class="text-muted">Altas</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <i class="mdi mdi-information mdi-24px text-info"></i>
+                                <h6 class="mt-1">{{mediumAlerts}}</h6>
+                                <small class="text-muted">Medias</small>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="border rounded p-2">
+                                <i class="mdi mdi-check-circle mdi-24px text-success"></i>
+                                <h6 class="mt-1">{{lowAlerts}}</h6>
+                                <small class="text-muted">Bajas</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

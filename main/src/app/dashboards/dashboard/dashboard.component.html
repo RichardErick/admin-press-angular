@@ -1,0 +1,363 @@
+<div class="container-fluid">
+    <!-- Header del Dashboard -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="card-title">Dashboard del Sistema de Inventario</h3>
+                            <p class="card-subtitle">Resumen general y estadísticas del sistema</p>
+                        </div>
+                        <div>
+                            <span class="badge badge-info mr-2">
+                                <i class="mdi mdi-clock"></i> Última actualización: {{currentDate | date:'short'}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Estadísticas Principales -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title text-white fw-bold">{{totalProducts}}</h4>
+                            <p class="card-text">Total Productos</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-package-variant mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{totalCategories}}</h4>
+                            <p class="card-text">Categorías</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-tag-multiple mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">${{totalValue | number:'1.0-2'}}</h4>
+                            <p class="card-text">Valor Total</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-currency-usd mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{totalMovements}}</h4>
+                            <p class="card-text">Total Movimientos</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-arrow-left-right mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas de Stock y Movimientos -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{criticalStockCount}}</h4>
+                            <p class="card-text">Stock Crítico</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-alert-circle mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{lowStockCount}}</h4>
+                            <p class="card-text">Stock Bajo</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-alert mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{monthlyEntries}}</h4>
+                            <p class="card-text">Entradas del Mes</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-arrow-down mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{monthlyExits}}</h4>
+                            <p class="card-text">Salidas del Mes</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="mdi mdi-arrow-up mdi-36px"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Movimientos Mensuales -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Movimientos Mensuales (Entradas vs Salidas)</h4>
+                    <div class="chart-container" style="position: relative; height:400px;">
+                        <canvas #monthlyChart></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas y Productos Críticos -->
+    <div class="row">
+        <!-- Productos con Stock Crítico -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title text-danger">
+                        <i class="mdi mdi-alert-circle"></i> Stock Crítico
+                    </h4>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-danger">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Stock</th>
+                                    <th>Mínimo</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let product of criticalStockProducts">
+                                    <td>
+                                        <strong>{{product.name}}</strong>
+                                        <br><small class="text-muted">{{product.description}}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{getCategoryColor(product.category)}}">
+                                            {{product.category}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-danger">{{product.stock}}</span>
+                                    </td>
+                                    <td>{{product.minStock}}</td>
+                                    <td>
+                                        <span class="badge badge-{{getStockStatusClass(product.stock, product.minStock)}}">
+                                            {{getStockStatusText(product.stock, product.minStock)}}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div *ngIf="criticalStockProducts.length === 0" class="text-center py-3">
+                        <i class="mdi mdi-check-circle mdi-48px text-success"></i>
+                        <p class="mt-2 text-muted">No hay productos con stock crítico</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos con Stock Bajo -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title text-warning">
+                        <i class="mdi mdi-alert"></i> Stock Bajo
+                    </h4>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-warning">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Stock</th>
+                                    <th>Mínimo</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let product of lowStockProducts">
+                                    <td>
+                                        <strong>{{product.name}}</strong>
+                                        <br><small class="text-muted">{{product.description}}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{getCategoryColor(product.category)}}">
+                                            {{product.category}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-warning">{{product.stock}}</span>
+                                    </td>
+                                    <td>{{product.minStock}}</td>
+                                    <td>
+                                        <span class="badge badge-{{getStockStatusClass(product.stock, product.minStock)}}">
+                                            {{getStockStatusText(product.stock, product.minStock)}}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div *ngIf="lowStockProducts.length === 0" class="text-center py-3">
+                        <i class="mdi mdi-check-circle mdi-48px text-success"></i>
+                        <p class="mt-2 text-muted">No hay productos con stock bajo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movimientos Recientes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        <i class="mdi mdi-history"></i> Movimientos Recientes
+                    </h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Responsable</th>
+                                    <th>Detalles</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let movement of recentMovements">
+                                    <td>{{movement.date | date:'short'}}</td>
+                                    <td>
+                                        <span class="badge badge-{{getMovementTypeClass(movement.type)}}">
+                                            {{getMovementTypeText(movement.type)}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong>{{movement.productName}}</strong>
+                                    </td>
+                                    <td>{{movement.quantity}}</td>
+                                    <td>{{movement.responsible}}</td>
+                                    <td>
+                                        <span *ngIf="movement.supplier" class="badge badge-info mr-1">
+                                            {{movement.supplier}}
+                                        </span>
+                                        <span *ngIf="movement.reason" class="badge badge-secondary">
+                                            {{movement.reason}}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div *ngIf="recentMovements.length === 0" class="text-center py-3">
+                        <i class="mdi mdi-information mdi-48px text-info"></i>
+                        <p class="mt-2 text-muted">No hay movimientos recientes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        <i class="mdi mdi-lightning-bolt"></i> Acciones Rápidas
+                    </h4>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <a href="/inventory/products" class="btn btn-outline-primary btn-lg btn-block">
+                                <i class="mdi mdi-plus mdi-36px d-block mb-2"></i>
+                                Agregar Producto
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="/inventory/movements" class="btn btn-outline-success btn-lg btn-block">
+                                <i class="mdi mdi-arrow-down mdi-36px d-block mb-2"></i>
+                                Registrar Entrada
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="/inventory/movements" class="btn btn-outline-danger btn-lg btn-block">
+                                <i class="mdi mdi-arrow-up mdi-36px d-block mb-2"></i>
+                                Registrar Salida
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="/inventory/reports" class="btn btn-outline-info btn-lg btn-block">
+                                <i class="mdi mdi-chart-line mdi-36px d-block mb-2"></i>
+                                Generar Reporte
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
